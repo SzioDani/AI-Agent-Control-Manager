@@ -1,0 +1,26 @@
+# Mantiene attivo il progetto Supabase gratuito.
+# I progetti del piano gratuito vengono sospesi dopo 7 giorni di inattività:
+# una richiesta settimanale all'API del progetto conta come attività.
+
+name: Keep Supabase active
+
+on:
+  schedule:
+    - cron: "30 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Ping al progetto Supabase
+    runs-on: ubuntu-latest
+    steps:
+      - name: Richiesta all'API del progetto
+        run: |
+          curl --fail --silent --show-error \
+            --header "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            --header "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/" > /dev/null
+          echo "Progetto raggiunto."
